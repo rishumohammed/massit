@@ -148,6 +148,9 @@ async function sendMessage(overrideText?: string) {
           assistantMsg.insufficientEvidence = payload.assistantMessage.insufficientEvidence;
         },
         onError(msg) {
+          if (!assistantMsg.content) {
+            assistantMsg.content = `Unable to generate response: ${msg}`;
+          }
           uiStore.notify(msg, 'error');
         },
       },
