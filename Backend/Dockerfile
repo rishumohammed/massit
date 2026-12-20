@@ -13,7 +13,7 @@ ENV NODE_ENV=production
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY --from=builder /app/dist ./dist
-COPY src/db/migrations ./src/db/migrations
+COPY src/db/migrations ./dist/db/migrations
 RUN mkdir -p /app/storage/uploads
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=15s --retries=3 \
