@@ -114,8 +114,12 @@ function pickDbProvider(
     const chosenModel =
       matchingModels.find((m) => m.isDefault) ?? matchingModels[0];
 
-    const modelName =
+    const rawModelName =
       chosenModel?.modelName ?? getDefaultModelName(p.providerType, capability, cfg);
+    const modelName =
+      p.providerType === 'google' && rawModelName === 'text-embedding-004'
+        ? 'gemini-embedding-001'
+        : rawModelName;
     const dimensions = chosenModel?.dimensions ?? cfg.EMBEDDING_DIMENSIONS;
 
     return { provider: p, apiKey, modelName, dimensions };
