@@ -458,7 +458,7 @@ onMounted(loadSettings);
           />
           <v-text-field
             v-model="modelForm.modelName"
-            label="Model ID (e.g. gpt-4o-mini, gemini-2.5-flash, claude-3-7-sonnet-latest)"
+            label="Model ID (e.g. gpt-4o-mini, gemini-3.5-flash-lite, claude-3-7-sonnet-latest)"
             class="mb-3"
           />
           <v-select

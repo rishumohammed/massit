@@ -55,7 +55,7 @@ const envSchema = z.object({
   GEMINI_BASE_URL: z
     .string()
     .default('https://generativelanguage.googleapis.com/v1beta/openai/'),
-  GEMINI_CHAT_MODEL: z.string().default('gemini-2.5-flash'),
+  GEMINI_CHAT_MODEL: z.string().default('gemini-3.5-flash-lite'),
   GEMINI_EMBEDDING_MODEL: z.string().default('gemini-embedding-001'),
 
   ANTHROPIC_ENABLED: z

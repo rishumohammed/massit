@@ -119,7 +119,9 @@ function pickDbProvider(
     const modelName =
       p.providerType === 'google' && rawModelName === 'text-embedding-004'
         ? 'gemini-embedding-001'
-        : rawModelName;
+        : p.providerType === 'google' && rawModelName === 'gemini-2.5-flash'
+          ? 'gemini-3.5-flash-lite'
+          : rawModelName;
     const dimensions = chosenModel?.dimensions ?? cfg.EMBEDDING_DIMENSIONS;
 
     return { provider: p, apiKey, modelName, dimensions };
