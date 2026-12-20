@@ -1,0 +1,95 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: manqo-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-massit}
+      POSTGRES_USER: ${POSTGRES_USER:-massit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-massit_dev_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./Backend/src/db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-massit} -d ${POSTGRES_DB:-massit}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: manqo-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    container_name: manqo-backend
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    environment:
+      DB_ADAPTER: postgres
+      DATABASE_URL: postgresql://${POSTGRES_USER:-massit}:${POSTGRES_PASSWORD:-massit_dev_password}@postgres:5432/${POSTGRES_DB:-massit}
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - backend_uploads:/app/storage/uploads
+
+  web-portal:
+    build:
+      context: ./Web Portal
+      dockerfile: Dockerfile
+    container_name: manqo-web-portal
+    restart: unless-stopped
+
+  web-admin:
+    build:
+      context: ./Web App
+      dockerfile: Dockerfile
+    container_name: manqo-web-admin
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: manqo-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - backend
+      - web-portal
+      - web-admin
+    volumes:
+      - ./deploy/nginx/manqo.in.conf:/etc/nginx/conf.d/default.conf:ro
+      - certbot_www:/var/www/certbot
+      - certbot_etc:/etc/letsencrypt
+
+  certbot:
+    image: certbot/certbot
+    container_name: manqo-certbot
+    profiles: ["ssl"]
+    volumes:
+      - certbot_www:/var/www/certbot
+      - certbot_etc:/etc/letsencrypt
+
+volumes:
+  postgres_data:
+  redis_data:
+  backend_uploads:
+  certbot_www:
+  certbot_etc:
+

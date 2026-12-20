@@ -1,0 +1,8 @@
+node_modules
+dist
+storage
+.env
+tests
+fixtures
+*.log
+

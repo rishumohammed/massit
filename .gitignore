@@ -1,0 +1,26 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+!.env.prod.example
+
+# Node / Web
+node_modules/
+dist/
+*.log
+
+# Backend Storage
+Backend/storage/
+
+# Flutter / Mobile
+Mobile App/build/
+Mobile App/.dart_tool/
+Mobile App/.flutter-plugins
+Mobile App/.flutter-plugins-dependencies
+Mobile App/.packages
+Mobile App/android/.gradle/
+Mobile App/android/local.properties
+Mobile App/ios/Pods/
+Mobile App/ios/.symlinks/
+Mobile App/*.iml
+.idea/

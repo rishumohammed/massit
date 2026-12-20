@@ -1,0 +1,86 @@
+:root {
+  --massit-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter',
+    'Segoe UI', Roboto, 'Noto Sans Malayalam', sans-serif;
+  --massit-border-light: #d2d2d7;
+  --massit-border-dark: #38383a;
+}
+
+html,
+body {
+  font-family: var(--massit-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  padding: 0;
+}
+
+/* Malayalam glyph readability (Section 8.4.4) */
+[lang='ml'],
+.ml-text {
+  font-family: 'Noto Sans Malayalam', var(--massit-font-sans);
+  line-height: 1.7;
+}
+
+/* Hairline borders */
+.v-theme--portalLight .v-card--border {
+  border-color: var(--massit-border-light) !important;
+}
+
+.v-theme--portalDark .v-card--border {
+  border-color: var(--massit-border-dark) !important;
+}
+
+/* Markdown answer readability */
+.markdown-body {
+  line-height: 1.65;
+  font-size: 0.95rem;
+}
+
+.markdown-body p {
+  margin-bottom: 0.75rem;
+}
+
+.markdown-body p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.875rem;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  padding: 6px 10px;
+  text-align: left;
+}
+
+.markdown-body code {
+  background: rgba(128, 128, 128, 0.14);
+  padding: 2px 5px;
+  border-radius: 5px;
+  font-size: 0.85em;
+}
+
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

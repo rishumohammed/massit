@@ -1,0 +1,49 @@
+:root {
+  --massit-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter',
+    'Segoe UI', Roboto, 'Noto Sans Malayalam', sans-serif;
+  --massit-border-light: #d2d2d7;
+  --massit-border-dark: #38383a;
+  --massit-radius-md: 10px;
+  --massit-radius-lg: 14px;
+}
+
+html,
+body {
+  font-family: var(--massit-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  padding: 0;
+}
+
+/* Malayalam glyph readability (Section 8.4.4) */
+[lang='ml'],
+.ml-text {
+  font-family: 'Noto Sans Malayalam', var(--massit-font-sans);
+  line-height: 1.65;
+}
+
+/* Subtle Apple-style hairline borders instead of heavy shadows */
+.v-theme--massitLight .v-card--border {
+  border-color: var(--massit-border-light) !important;
+}
+
+.v-theme--massitDark .v-card--border {
+  border-color: var(--massit-border-dark) !important;
+}
+
+/* Accessible visible focus states (Section 8.4.8) */
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion (Section 8.4.5) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
