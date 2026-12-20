@@ -1209,6 +1209,17 @@ export class PostgresDatabaseAdapter implements IDatabaseAdapter {
         ? this.toPgVectorLiteral(params.queryEmbedding)
         : null;
 
+    const queryTokens = Array.from(
+      new Set(
+        params.queryText
+          .toLowerCase()
+          .split(/[\s,.;:!?'"()\[\]{}/\\|<>@#$%^&*+=~`]+/)
+          .map((t) => t.trim())
+          .filter((t) => t.length >= 2),
+      ),
+    ).slice(0, 24);
+    const orTsQuery = queryTokens.join(' | ');
+
     const res = await this.pool.query(
       `SELECT
          c.*,
@@ -1221,7 +1232,9 @@ export class PostgresDatabaseAdapter implements IDatabaseAdapter {
          CASE WHEN $3::vector IS NOT NULL AND e.embedding IS NOT NULL
               THEN GREATEST(0, 1 - (e.embedding <=> $3::vector))
               ELSE 0 END AS vec_score,
-         ts_rank(c.search_vector, plainto_tsquery('simple', $2)) AS kw_score
+         CASE WHEN $2 <> ''
+              THEN ts_rank(c.search_vector || to_tsvector('simple', coalesce(d.title, '')), to_tsquery('simple', $2))
+              ELSE 0 END AS kw_score
        FROM document_chunks c
        INNER JOIN documents d ON d.id = c.document_id
        INNER JOIN document_versions dv ON dv.id = c.document_version_id
@@ -1235,12 +1248,12 @@ export class PostgresDatabaseAdapter implements IDatabaseAdapter {
          ))
        ORDER BY (
          0.55 * CASE WHEN $3::vector IS NOT NULL AND e.embedding IS NOT NULL THEN GREATEST(0, 1 - (e.embedding <=> $3::vector)) ELSE 0 END
-         + 0.45 * LEAST(1, ts_rank(c.search_vector, plainto_tsquery('simple', $2)))
+         + 0.45 * LEAST(1, CASE WHEN $2 <> '' THEN ts_rank(c.search_vector || to_tsvector('simple', coalesce(d.title, '')), to_tsquery('simple', $2)) ELSE 0 END)
        ) DESC
        LIMIT $5`,
       [
         params.authorizedDocumentIds,
-        params.queryText,
+        orTsQuery,
         vecLiteral,
         params.asOfDate ?? null,
         params.topK,
