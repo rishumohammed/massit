@@ -1,5 +1,6 @@
 FROM node:22-alpine AS builder
 WORKDIR /app
+ENV NODE_OPTIONS="--max-old-space-size=1024"
 COPY package*.json ./
 RUN npm ci
 COPY . .
