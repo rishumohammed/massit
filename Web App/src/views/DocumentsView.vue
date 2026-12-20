@@ -557,52 +557,6 @@ onMounted(loadAll);
           <v-row>
             <v-col cols="12" sm="6">
               <v-select
-                v-model="uploadForm.categoryId"
-                label="Category"
-                :items="categories.map((c) => ({ title: c.name, value: c.id }))"
-                clearable
-              />
-            </v-col>
-            <v-col cols="12" sm="6">
-              <v-select
-                v-model="uploadForm.language"
-                label="Language"
-                :items="[
-                  { title: 'English (en)', value: 'en' },
-                  { title: 'Malayalam (ml)', value: 'ml' },
-                  { title: 'Mixed (en + ml)', value: 'mixed' },
-                ]"
-              />
-            </v-col>
-            <v-col cols="12" sm="6">
-              <v-text-field v-model="uploadForm.referenceNumber" label="Reference Number" />
-            </v-col>
-            <v-col cols="12" sm="6">
-              <v-text-field v-model="uploadForm.issuingAuthority" label="Issuing Authority" />
-            </v-col>
-            <v-col cols="12" sm="4">
-              <v-text-field
-                v-model="uploadForm.publicationDate"
-                label="Publication Date"
-                type="date"
-              />
-            </v-col>
-            <v-col cols="12" sm="4">
-              <v-text-field
-                v-model="uploadForm.effectiveFrom"
-                label="Effective From"
-                type="date"
-              />
-            </v-col>
-            <v-col cols="12" sm="4">
-              <v-text-field
-                v-model="uploadForm.effectiveTo"
-                label="Effective To"
-                type="date"
-              />
-            </v-col>
-            <v-col cols="12" sm="6">
-              <v-select
                 v-model="uploadForm.defaultAccessPolicy"
                 label="Default Access Policy"
                 :items="[
