@@ -144,29 +144,38 @@ export class OpenAICompatibleEmbeddingProvider implements IEmbeddingProvider {
 
   public async embed(texts: string[]): Promise<number[][]> {
     if (texts.length === 0) return [];
-    const response = await fetch(`${this.baseUrl}/embeddings`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: this.modelName,
-        input: texts,
-      }),
-    });
+    const batchSize = 50;
+    const allEmbeddings: number[][] = [];
 
-    if (!response.ok) {
-      const errText = await response.text();
-      throw new Error(`Embedding API error (${response.status}): ${errText}`);
+    for (let i = 0; i < texts.length; i += batchSize) {
+      const batch = texts.slice(i, i + batchSize);
+      const response = await fetch(`${this.baseUrl}/embeddings`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${this.apiKey}`,
+        },
+        body: JSON.stringify({
+          model: this.modelName,
+          input: batch,
+        }),
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`Embedding API error (${response.status}): ${errText}`);
+      }
+
+      const payload = (await response.json()) as {
+        data: Array<{ index: number; embedding: number[] }>;
+      };
+      const sorted = payload.data
+        .sort((a, b) => a.index - b.index)
+        .map((item) => item.embedding);
+      allEmbeddings.push(...sorted);
     }
 
-    const payload = (await response.json()) as {
-      data: Array<{ index: number; embedding: number[] }>;
-    };
-    return payload.data
-      .sort((a, b) => a.index - b.index)
-      .map((item) => item.embedding);
+    return allEmbeddings;
   }
 }
 

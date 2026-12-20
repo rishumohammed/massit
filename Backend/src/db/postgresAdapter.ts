@@ -685,12 +685,22 @@ export class PostgresDatabaseAdapter implements IDatabaseAdapter {
     ]);
   }
 
+  private toPgVectorLiteral(vec: number[], targetDim = 1536): string {
+    if (vec.length === targetDim) return `[${vec.join(',')}]`;
+    const normalized = new Array<number>(targetDim).fill(0);
+    const limit = Math.min(vec.length, targetDim);
+    for (let i = 0; i < limit; i++) {
+      normalized[i] = vec[i];
+    }
+    return `[${normalized.join(',')}]`;
+  }
+
   async insertDocumentEmbeddings(
     embeddings: Array<Omit<DocumentEmbedding, 'id' | 'createdAt'> & { id?: string }>
   ): Promise<DocumentEmbedding[]> {
     const inserted: DocumentEmbedding[] = [];
     for (const e of embeddings) {
-      const vecLiteral = `[${e.embedding.join(',')}]`;
+      const vecLiteral = this.toPgVectorLiteral(e.embedding);
       const res = await this.pool.query(
         `INSERT INTO document_embeddings (id, chunk_id, model_name, dimensions, embedding)
          VALUES (COALESCE($1::uuid, gen_random_uuid()), $2, $3, $4, $5::vector)
@@ -1196,7 +1206,7 @@ export class PostgresDatabaseAdapter implements IDatabaseAdapter {
     if (params.authorizedDocumentIds.length === 0) return [];
     const vecLiteral =
       params.queryEmbedding && params.queryEmbedding.length > 0
-        ? `[${params.queryEmbedding.join(',')}]`
+        ? this.toPgVectorLiteral(params.queryEmbedding)
         : null;
 
     const res = await this.pool.query(
