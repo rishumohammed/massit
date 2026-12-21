@@ -15,6 +15,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { createApiRateLimiter } from './middleware/rateLimit.js';
 import { AuthService } from './services/authService.js';
 import { ChatService, type IRAGRunner } from './services/chatService.js';
+import { DocumentContentService } from './services/documentContentService.js';
 import { DocumentService, type IIngestionRunner } from './services/documentService.js';
 import { PermissionService } from './services/permissionService.js';
 import { createJobQueueAdapter, type IJobQueueAdapter } from './services/queueAdapter.js';
@@ -86,6 +87,7 @@ export function createApp(deps: AppDependencies): Express {
     storageAdapter,
     ingestionRunner,
   });
+  const documentContentService = new DocumentContentService(deps.db);
   const ragRunner =
     deps.ragRunner ??
     new RAGService({
@@ -153,6 +155,7 @@ export function createApp(deps: AppDependencies): Express {
       permissionService,
       regulatoryService,
       documentService,
+      documentContentService,
     }),
   );
   app.use('/api/v1/chat', createChatRouter(chatService, authenticate));
